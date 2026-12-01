@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#f7f3eb">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="product.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -67,6 +69,7 @@ input{font:inherit;color:inherit;min-width:0}
 /* ---------- hero ---------- */
 .hero{padding:70px 0 84px}
 .hero .wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
+.hero .wrap>*{min-width:0}
 @media(max-width:940px){.hero{padding:44px 0 56px}.hero .wrap{grid-template-columns:1fr;gap:40px}}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12.5px var(--body);letter-spacing:.15em;
          text-transform:uppercase;color:var(--amber);margin-bottom:22px}
@@ -80,11 +83,19 @@ input{font:inherit;color:inherit;min-width:0}
 .herofoot span{display:flex;align-items:center;gap:8px}
 .tick{width:16px;height:16px;flex:none;stroke:var(--green);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- the disc (CSS product render) ---------- */
-.stage{position:relative;display:grid;place-items:center;padding:30px 10px 10px}
-.stage .plinth{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:76%;height:40px;border-radius:50%;
-               background:radial-gradient(closest-side,rgba(26,28,22,.26),rgba(26,28,22,0));filter:blur(2px)}
-.disc{position:relative;width:min(340px,80vw);aspect-ratio:1/1;border-radius:30%;
+/* ---------- the disc ---------- */
+.stage{position:relative;display:grid;place-items:center;padding:20px 10px 6px;overflow:hidden}
+.stage .glow{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:100%;height:100%;z-index:0;
+             background:radial-gradient(closest-side,rgba(180,83,31,.10),transparent 72%);pointer-events:none}
+/* 3D viewer mount: fills the stage, fades in once it has drawn a frame */
+.viewer{position:relative;z-index:1;width:min(420px,100%);aspect-ratio:1/1;opacity:0;transition:opacity .45s}
+.viewer.ready{opacity:1}
+.viewer canvas.pcanvas{display:block;width:100%;height:100%;cursor:grab}
+.viewer canvas.pcanvas:active{cursor:grabbing}
+/* CSS fallback, shown until (or unless) the 3D viewer mounts */
+.stage .plinth{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:72%;height:38px;border-radius:50%;
+               background:radial-gradient(closest-side,rgba(26,28,22,.22),rgba(26,28,22,0));filter:blur(2px);z-index:0}
+.disc{position:relative;z-index:1;width:min(340px,80vw);aspect-ratio:1/1;border-radius:30%;
       background:linear-gradient(152deg,var(--d-hi) 0%,var(--d-base) 46%,var(--d-lo) 100%);
       box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 -16px 28px rgba(0,0,0,.14) inset,
                  0 30px 50px -18px rgba(26,28,22,.42), 0 2px 5px rgba(26,28,22,.14);
@@ -158,15 +169,37 @@ h2{font-size:clamp(30px,4.3vw,47px)}
 .mode p{font-size:14.5px;color:var(--ink-2)}
 .mode .cnt{display:inline-block;margin-top:14px;font:600 12.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
 
-/* ---------- app cards ---------- */
-.appcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:50px}
+/* ---------- app cards with a screen mockup ---------- */
+.appcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:50px}
 @media(max-width:940px){.appcards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.appcards{grid-template-columns:1fr}}
-.appcard{background:#20241a;border:1px solid #2f3426;border-radius:20px;padding:24px 22px 26px}
-.appcard .ico{width:38px;height:38px;border-radius:11px;background:#2d3225;display:grid;place-items:center;margin-bottom:18px}
-.appcard .ico svg{width:19px;height:19px;stroke:var(--amber);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.appcard b{display:block;font:600 18px var(--display);color:#fff;margin-bottom:6px}
-.appcard p{font-size:14.5px;color:#aaae9c}
+.appcard{background:#20241a;border:1px solid #2f3426;border-radius:22px;padding:22px 20px 24px;overflow:hidden}
+.appcard b{display:block;font:600 18px var(--display);color:#fff;margin-bottom:5px}
+.appcard p{font-size:14px;color:#aaae9c;margin-bottom:18px}
+/* a small phone screen built in CSS, one per feature */
+.screen{border-radius:16px 16px 10px 10px;border:1px solid #363b2c;border-bottom:0;background:#15170f;
+        padding:13px 12px 0;height:168px;overflow:hidden}
+.screen .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.screen .sh b{font:600 13px var(--display);color:#fff;margin:0}
+.screen .dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.srow{display:flex;justify-content:space-between;align-items:center;background:#20241a;border:1px solid #2f3426;
+      border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:11.5px;color:#c7cbb8}
+.srow small{color:#8f9380;font-size:10.5px}
+.spill{font-size:10px;color:var(--amber);border:1px solid #4a3a22;border-radius:999px;padding:2px 8px;background:#2a2113}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.scell{aspect-ratio:1/1;border-radius:8px;background:#272c1e}
+.scell.off{background:#1a1d13;position:relative}
+.scell.off::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:9px;border:1.5px solid var(--amber);
+       border-radius:2px;border-top-width:5px;border-top-color:transparent}
+.sbars{display:flex;align-items:flex-end;gap:7px;height:78px;margin-top:4px}
+.sbars i{flex:1;background:var(--amber);border-radius:4px 4px 2px 2px;min-height:6px;opacity:.9}
+.sbig{text-align:center;padding:14px 0 4px}
+.sbig b{font:600 34px var(--display);color:#fff;margin:0;line-height:1}
+.sbig small{display:block;font-size:11px;color:#8f9380;margin-top:4px}
+.sw{display:flex;justify-content:space-between;align-items:center;background:#20241a;border:1px solid #2f3426;
+    border-radius:10px;padding:11px 12px;font-size:12px;color:#fff;margin-bottom:8px}
+.stog{width:34px;height:20px;border-radius:999px;background:var(--amber);position:relative;flex:none}
+.stog::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#15170f}
 
 /* ---------- evidence ---------- */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
@@ -320,15 +353,19 @@ footer .brand{color:#fff;margin-bottom:14px}
   </div>
   <div>
     <div class="stage">
-      <span class="plinth"></span>
-      <button class="disc" id="disc" aria-pressed="false" aria-label="The FOCUS disc. Press to see the apps shut."><span class="word">FOCUS</span></button>
+      <span class="glow"></span>
+      <div class="viewer hide" id="viewer"></div>
+      <div id="cssdisc">
+        <span class="plinth"></span>
+        <button class="disc" id="disc" aria-pressed="false" aria-label="The FOCUS disc. Press to see the apps shut."><span class="word">FOCUS</span></button>
+      </div>
     </div>
     <div class="finishes" role="group" aria-label="Finish">
       <button class="swatch" data-finish="stone" aria-pressed="true" aria-label="Warm stone" style="background:linear-gradient(145deg,#f1ebe0,#b8ad9b)"></button>
       <button class="swatch" data-finish="clay" aria-pressed="false" aria-label="Burnt clay" style="background:linear-gradient(145deg,#d98c63,#8e4420)"></button>
       <button class="swatch" data-finish="moss" aria-pressed="false" aria-label="Deep moss" style="background:linear-gradient(145deg,#6f8a72,#2b4232)"></button>
     </div>
-    <p class="stagecap" id="stagecap">48 mm across, 12 mm tall. Press it.</p>
+    <p class="stagecap" id="stagecap">Drag to turn it. 48 mm across, 12 mm tall.</p>
   </div>
 </div></section>
 
@@ -392,10 +429,44 @@ footer .brand{color:#fff;margin-bottom:14px}
     <p class="lead">You paid for the disc once. There is nothing to subscribe to, nothing locked behind a tier, and no ads in a product about attention.</p>
   </div>
   <div class="appcards">
-    <div class="appcard"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><b>Schedules</b><p>Set study hours or a bedtime once and the lock arrives without you deciding again.</p></div>
-    <div class="appcard"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><b>Modes</b><p>Block a list, allow only a few apps, or shut everything but the essentials.</p></div>
-    <div class="appcard"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 19V11M10 19V6M15 19v-6M20 19v-9"/></svg></span><b>Insights</b><p>See the hours you got back, which part of the day you protect, and the urges you sat out.</p></div>
-    <div class="appcard"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>Strict mode</b><p>Freezes your lists and makes uninstalling much harder while a session is running.</p></div>
+    <div class="appcard">
+      <b>Schedules</b><p>Set a bedtime once; the lock arrives on its own.</p>
+      <div class="screen" aria-hidden="true">
+        <div class="sh"><b>Schedule</b><span class="dot"></span></div>
+        <div class="srow"><span>Bedtime<br><small>22:30 – 07:00 · daily</small></span><span class="spill">On</span></div>
+        <div class="srow"><span>Study<br><small>17:00 – 20:00 · Mon–Fri</small></span><span class="spill">On</span></div>
+        <div class="srow"><span>Work<br><small>09:30 – 13:00 · Mon–Fri</small></span><span class="spill">On</span></div>
+      </div>
+    </div>
+    <div class="appcard">
+      <b>Modes</b><p>Block a list, allow a few, or shut everything.</p>
+      <div class="screen" aria-hidden="true">
+        <div class="sh"><b>Study mode</b><span class="dot"></span></div>
+        <div class="sgrid">
+          <span class="scell off"></span><span class="scell off"></span><span class="scell off"></span><span class="scell off"></span>
+          <span class="scell"></span><span class="scell"></span><span class="scell off"></span><span class="scell"></span>
+          <span class="scell"></span><span class="scell off"></span><span class="scell"></span><span class="scell"></span>
+        </div>
+        <div class="srow" style="margin-top:9px"><span>8 apps shut</span><span class="spill">Allow only</span></div>
+      </div>
+    </div>
+    <div class="appcard">
+      <b>Insights</b><p>See the hours you won back.</p>
+      <div class="screen" aria-hidden="true">
+        <div class="sh"><b>This week</b><span class="dot"></span></div>
+        <div class="sbig"><b>~3h 45m</b><small>won back · ↑ 22% on last week</small></div>
+        <div class="sbars"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:34%"></i><i style="height:90%"></i><i style="height:56%"></i></div>
+      </div>
+    </div>
+    <div class="appcard">
+      <b>Strict mode</b><p>Closes the back doors mid-session.</p>
+      <div class="screen" aria-hidden="true">
+        <div class="sh"><b>Strict mode</b><span class="dot"></span></div>
+        <div class="sw"><span>No list edits</span><span class="stog"></span></div>
+        <div class="sw"><span>Block uninstall</span><span class="stog"></span></div>
+        <div class="srow"><span>Emergency unlocks<br><small>For the real ones</small></span><span class="spill">5 left</span></div>
+      </div>
+    </div>
   </div>
 </div></section>
 
@@ -529,16 +600,38 @@ const FINISHES = {
   moss:  { base: "#4e6a55", hi: "#6f8a72", lo: "#2b4232", text: "#24382b", name: "Deep moss" },
 };
 const disc = $("#disc");
+let viewer = null, finishKey = "stone";
 function setFinish(key) {
   const f = FINISHES[key]; if (!f) return;
+  finishKey = key;
   disc.style.setProperty("--d-base", f.base);
   disc.style.setProperty("--d-hi", f.hi);
   disc.style.setProperty("--d-lo", f.lo);
   disc.style.setProperty("--d-text", f.text);
+  if (viewer && window.FOCUSDISC) viewer.setWay(FOCUSDISC.ORDER.indexOf(key));
   $$("[data-finish]").forEach(b => b.setAttribute("aria-pressed", b.dataset.finish === key));
-  if (!locked) $("#stagecap").textContent = f.name + " · 48 mm across, 12 mm tall.";
+  if (!locked) $("#stagecap").textContent = (viewer ? "Drag to turn it · " : "") + f.name + " · 48 mm, 12 mm tall.";
 }
 $$("[data-finish]").forEach(b => b.onclick = () => setFinish(b.dataset.finish));
+
+/* Upgrade the CSS disc to the real 3D render once three.js has loaded.
+   Tapping or dragging the 3D disc locks the demo phone, same as the flat one. */
+function tryMountViewer() {
+  if (viewer || !window.THREE || !window.FOCUSDISC) return;
+  const host = $("#viewer");
+  const v = FOCUSDISC.mount(host, { onTap: () => setLocked(!locked) });
+  if (!v) return;
+  viewer = v;
+  viewer.setWay(FOCUSDISC.ORDER.indexOf(finishKey));
+  host.classList.remove("hide");
+  // show on the next frame so the canvas has drawn, but never gate it on the
+  // animation loop (a backgrounded tab throttles that and would hide the disc)
+  requestAnimationFrame(() => host.classList.add("ready"));
+  setTimeout(() => host.classList.add("ready"), 250);
+  $("#cssdisc").classList.add("hide");
+  $("#stagecap").textContent = "Drag to turn it. 48 mm across, 12 mm tall.";
+}
+addEventListener("load", () => { tryMountViewer(); setTimeout(tryMountViewer, 400); });
 
 /* ---------- phone demo ---------- */
 const DEMO_APPS = [["Instagram", 1], ["YouTube", 1], ["Reddit", 1], ["X", 1], ["Phone", 0], ["Maps", 0], ["Notes", 0], ["Camera", 0]];
@@ -556,8 +649,9 @@ function setLocked(v) {
     : "The top row is the list you picked. Press the button to lock them.";
   $$("#papps .app").forEach(el => el.classList.toggle("shut", locked && el.dataset.blocked === "1"));
   $("#demobtn").textContent = locked ? "Tap the disc to unlock" : "Try it: lock the phone";
-  $("#stagecap").textContent = locked ? "Locked. Press again to unlock." : "48 mm across, 12 mm tall. Press it.";
-  if (!REDUCED) { disc.style.transform = "scale(.97)"; setTimeout(() => disc.style.transform = "", 160); }
+  $("#stagecap").textContent = locked ? "Locked. Tap the disc again to unlock." : (viewer ? "Drag to turn it. 48 mm across, 12 mm tall." : "48 mm across, 12 mm tall. Press it.");
+  if (viewer) viewer.pulse();
+  else if (!REDUCED) { disc.style.transform = "scale(.97)"; setTimeout(() => disc.style.transform = "", 160); }
 }
 disc.onclick = () => setLocked(!locked);
 $("#demobtn").onclick = () => { setLocked(!locked); $(".stage").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); };

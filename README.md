@@ -7,7 +7,8 @@ you chose stop opening. Leave it in the next room; they stay shut until you walk
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole site. One file, no build step. |
+| `index.html` | The whole site. |
+| `product.js` | The disc, rendered as a real 3D object with three.js (no model file, no photo). |
 | `icon.svg` | Browser tab icon. |
 | `serve.js` | Tiny local preview server (`node serve.js`, then open http://localhost:4318). |
 
@@ -18,8 +19,10 @@ you chose stop opening. Leave it in the next room; they stay shut until you walk
   - The key in the page may only *add* rows. It cannot read, change or delete anything.
   - The database works out each order's total itself, so a visitor can't fake a price.
   - A hidden trap field quietly drops bots.
-- **Interactive product render.** The disc is drawn in CSS, with three finishes and a tap-to-lock
-  demo wired to the phone mockup. No image files, nothing to download.
+- **Interactive 3D product.** The disc is a real three.js render with studio lighting, three finishes
+  and a tap-to-lock demo. It loads progressively: a CSS disc shows first, then the 3D render replaces
+  it once three.js has loaded, and falls back to the CSS disc if WebGL or the CDN is unavailable.
+- **App "screenshots"** in the app section are phone screens built in CSS, not images.
 - **Responsive.** Checked with no sideways scrolling at 320, 375, 768 and 1440 px.
 - **Accessible.** The reserve dialog is labelled, traps focus, closes with Escape and returns focus
   to whatever opened it. Animations respect reduced-motion settings.
