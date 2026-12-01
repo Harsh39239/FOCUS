@@ -19,10 +19,17 @@ you chose stop opening. Leave it in the next room; they stay shut until you walk
   - The key in the page may only *add* rows. It cannot read, change or delete anything.
   - The database works out each order's total itself, so a visitor can't fake a price.
   - A hidden trap field quietly drops bots.
-- **Interactive 3D product.** The disc is a real three.js render with studio lighting, three finishes
-  and a tap-to-lock demo. It loads progressively: a CSS disc shows first, then the 3D render replaces
-  it once three.js has loaded, and falls back to the CSS disc if WebGL or the CDN is unavailable.
+- **Photoreal product shots.** The hero and the gallery use generated product photography of the disc
+  (`img/disc-*.png`); the finish swatches swap the hero photo. A "Rotate in 3D" button swaps the photo
+  for an interactive three.js render (`product.js`) on demand, which falls back silently if WebGL is off.
+- **Lifestyle shot** (`img/lifestyle-nightstand.png`) in the "Leave it by the bed" block.
 - **App "screenshots"** in the app section are phone screens built in CSS, not images.
+
+### Images
+
+The product images were generated at preview resolution (about 200px) and are shown at sizes where a
+matte product photo stays convincing. For print or a larger hero, replace the files in `img/` with
+higher-resolution shots of a real FOCUS disc, keeping the same filenames.
 - **Responsive.** Checked with no sideways scrolling at 320, 375, 768 and 1440 px.
 - **Accessible.** The reserve dialog is labelled, traps focus, closes with Escape and returns focus
   to whatever opened it. Animations respect reduced-motion settings.

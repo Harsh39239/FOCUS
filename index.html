@@ -83,27 +83,20 @@ input{font:inherit;color:inherit;min-width:0}
 .herofoot span{display:flex;align-items:center;gap:8px}
 .tick{width:16px;height:16px;flex:none;stroke:var(--green);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- the disc, framed like a studio product photo ---------- */
-.stage{position:relative;display:grid;place-items:center;isolation:isolate;
-  width:min(460px,100%);aspect-ratio:1/1;margin:0 auto;border-radius:30px;overflow:hidden;
-  background:radial-gradient(135% 108% at 50% 8%,#fffefa 0%,#f4ecda 50%,#e3d5bc 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 64px 6px rgba(92,66,34,.13),
-             inset 0 -28px 48px -22px rgba(92,66,34,.24),0 26px 52px -28px rgba(26,28,22,.34)}
-/* the surface the disc rests on */
-.stage .floor{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:0;pointer-events:none;
-  background:linear-gradient(to bottom,transparent,rgba(150,118,74,.20))}
-/* a whisper of film grain so it reads as a photo, not a flat render */
-.stage .grain{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;opacity:.045;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:150px}
-/* 3D viewer mount: fills the frame, fades in once it has drawn */
-.viewer{position:relative;z-index:2;width:96%;aspect-ratio:1/1;opacity:0;transition:opacity .5s}
-.viewer.ready{opacity:1}
+/* ---------- the product: a real photo, with 3D on demand ---------- */
+.shot{position:relative;isolation:isolate;width:min(470px,100%);aspect-ratio:1/1;margin:0 auto;
+  border-radius:28px;overflow:hidden;background:radial-gradient(135% 108% at 50% 8%,#fffefa,#eadcc6);
+  box-shadow:0 28px 56px -30px rgba(26,28,22,.4),inset 0 0 0 1px rgba(26,28,22,.05)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.shot.d3d img{opacity:0}
+/* 3D viewer sits over the photo when the user asks to rotate it */
+.viewer{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .4s;
+  background:radial-gradient(135% 108% at 50% 8%,#fffefa,#e3d5bc)}
+.shot.d3d .viewer{opacity:1}
 .viewer canvas.pcanvas{display:block;width:100%;height:100%;cursor:grab}
 .viewer canvas.pcanvas:active{cursor:grabbing}
-/* CSS fallback, shown until (or unless) the 3D viewer mounts */
-#cssdisc{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%}
-.stage .plinth{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:66%;height:36px;border-radius:50%;
-               background:radial-gradient(closest-side,rgba(60,44,22,.28),rgba(60,44,22,0));filter:blur(2px);z-index:0}
+.finishbar{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:22px}
+/* legacy CSS disc, kept only as a hard fallback; unused once the photo is in */
 .disc{position:relative;z-index:1;width:min(340px,80vw);aspect-ratio:1/1;border-radius:30%;
       background:linear-gradient(152deg,var(--d-hi) 0%,var(--d-base) 46%,var(--d-lo) 100%);
       box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 -16px 28px rgba(0,0,0,.14) inset,
@@ -117,7 +110,7 @@ input{font:inherit;color:inherit;min-width:0}
       color:var(--d-text);text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 1px rgba(0,0,0,.22)}
 .disc.on{box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 -16px 28px rgba(0,0,0,.14) inset,
          0 30px 50px -18px rgba(180,83,31,.46), 0 0 0 10px rgba(180,83,31,.09)}
-.finishes{display:flex;gap:10px;justify-content:center;margin-top:26px}
+.finishes{display:flex;gap:10px;justify-content:center}
 .swatch{width:40px;height:40px;border-radius:50%;border:2px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.2);
         transition:transform .15s,border-color .15s}
 .swatch:hover{transform:scale(1.08)}
@@ -167,6 +160,23 @@ h2{font-size:clamp(30px,4.3vw,47px)}
 .app.shut::after{content:"";width:11px;height:13px;border:2px solid var(--amber);border-radius:3px;
      border-top-width:7px;border-top-color:transparent;box-shadow:inset 0 -3px 0 -1px var(--amber)}
 .phonenote{margin-top:13px;border-radius:12px;background:#1c1f17;padding:10px 12px;font-size:11.5px;color:#9b9f8c;line-height:1.5}
+
+/* ---------- lifestyle block ---------- */
+.lifegrid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+@media(max-width:820px){.lifegrid{grid-template-columns:1fr;gap:30px}}
+.lifeshot{border-radius:24px;overflow:hidden;max-width:500px;width:100%;margin:0 auto;
+  box-shadow:0 26px 50px -28px rgba(26,28,22,.42),inset 0 0 0 1px rgba(26,28,22,.05)}
+.lifeshot img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.life-txt h2{font-size:clamp(28px,4vw,44px)}
+.life-txt p{color:var(--ink-2);font-size:18px;margin-top:16px;max-width:440px}
+
+/* ---------- gallery ---------- */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+@media(max-width:700px){.gallery{grid-template-columns:1fr 1fr}}
+.gcard{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line-soft);position:relative}
+.gcard img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.gcard figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 14px;color:#fff;font-size:14px;font-weight:600;
+  background:linear-gradient(transparent,rgba(20,16,10,.6))}
 
 /* ---------- modes ---------- */
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:50px}
@@ -361,21 +371,19 @@ footer .brand{color:#fff;margin-bottom:14px}
     </div>
   </div>
   <div>
-    <div class="stage">
-      <span class="floor"></span>
+    <div class="shot" id="shot">
+      <img id="heroimg" src="img/disc-stone.png" alt="The FOCUS disc in warm stone, on a desk" width="900" height="900" fetchpriority="high">
       <div class="viewer hide" id="viewer"></div>
-      <div id="cssdisc">
-        <span class="plinth"></span>
-        <button class="disc" id="disc" aria-pressed="false" aria-label="The FOCUS disc. Press to see the apps shut."><span class="word">FOCUS</span></button>
+    </div>
+    <div class="finishbar">
+      <div class="finishes" role="group" aria-label="Finish">
+        <button class="swatch" data-finish="stone" aria-pressed="true" aria-label="Warm stone" style="background:linear-gradient(145deg,#f1ebe0,#b8ad9b)"></button>
+        <button class="swatch" data-finish="clay" aria-pressed="false" aria-label="Burnt clay" style="background:linear-gradient(145deg,#d98c63,#8e4420)"></button>
+        <button class="swatch" data-finish="moss" aria-pressed="false" aria-label="Deep moss" style="background:linear-gradient(145deg,#6f8a72,#2b4232)"></button>
       </div>
-      <span class="grain"></span>
+      <button class="linkbtn" id="rotate3d" type="button">Rotate in 3D</button>
     </div>
-    <div class="finishes" role="group" aria-label="Finish">
-      <button class="swatch" data-finish="stone" aria-pressed="true" aria-label="Warm stone" style="background:linear-gradient(145deg,#f1ebe0,#b8ad9b)"></button>
-      <button class="swatch" data-finish="clay" aria-pressed="false" aria-label="Burnt clay" style="background:linear-gradient(145deg,#d98c63,#8e4420)"></button>
-      <button class="swatch" data-finish="moss" aria-pressed="false" aria-label="Deep moss" style="background:linear-gradient(145deg,#6f8a72,#2b4232)"></button>
-    </div>
-    <p class="stagecap" id="stagecap">Drag to turn it. 48 mm across, 12 mm tall.</p>
+    <p class="stagecap" id="stagecap"><b id="finishname">Warm stone</b> · 48 mm across, 12 mm tall</p>
   </div>
 </div></section>
 
@@ -428,6 +436,26 @@ footer .brand{color:#fff;margin-bottom:14px}
     <div class="mode"><b>Passive NFC inside</b><p>No battery, no pairing to lose, no firmware to update.</p></div>
     <div class="mode"><b>One disc, many phones</b><p>Everyone at home can pair the same disc and keep their own lists.</p></div>
     <div class="mode"><b>QR on the base</b><p>If a phone has no NFC, the camera reads the code instead.</p></div>
+  </div>
+
+  <div class="gallery">
+    <figure class="gcard"><img src="img/disc-stone.png" alt="FOCUS disc in warm stone" loading="lazy" width="800" height="800"><figcaption>Warm stone</figcaption></figure>
+    <figure class="gcard"><img src="img/disc-clay.png" alt="FOCUS disc in burnt clay" loading="lazy" width="800" height="800"><figcaption>Burnt clay</figcaption></figure>
+    <figure class="gcard"><img src="img/disc-moss.png" alt="FOCUS disc in deep moss" loading="lazy" width="800" height="800"><figcaption>Deep moss</figcaption></figure>
+  </div>
+</div></section>
+
+<!-- lifestyle block -->
+<section class="sec sand rv"><div class="wrap">
+  <div class="lifegrid">
+    <figure class="lifeshot" style="margin:0">
+      <img src="img/lifestyle-nightstand.png" alt="A FOCUS disc on a bedside nightstand beside a phone lying face down, warm lamp light" loading="lazy" width="600" height="400">
+    </figure>
+    <div class="life-txt">
+      <p class="eyebrow">In your evenings</p>
+      <h2>Leave it by the bed.</h2>
+      <p>Tap before you sleep and the phone goes quiet until morning. The disc stays on the nightstand; the pull to scroll stays with it.</p>
+    </div>
   </div>
 </div></section>
 
@@ -609,39 +637,43 @@ const FINISHES = {
   clay:  { base: "#c06c3d", hi: "#d98c63", lo: "#8e4420", text: "#7a3a1b", name: "Burnt clay" },
   moss:  { base: "#4e6a55", hi: "#6f8a72", lo: "#2b4232", text: "#24382b", name: "Deep moss" },
 };
-const disc = $("#disc");
+/* The hero leads with a real photo; each finish swaps the photo (and the 3D
+   render too, if the viewer is mounted). The photo files are named per finish. */
+const shot = $("#shot"), heroImg = $("#heroimg");
 let viewer = null, finishKey = "stone";
 function setFinish(key) {
   const f = FINISHES[key]; if (!f) return;
   finishKey = key;
-  disc.style.setProperty("--d-base", f.base);
-  disc.style.setProperty("--d-hi", f.hi);
-  disc.style.setProperty("--d-lo", f.lo);
-  disc.style.setProperty("--d-text", f.text);
+  heroImg.src = "img/disc-" + key + ".png";
+  heroImg.alt = "The FOCUS disc in " + f.name.toLowerCase() + ", on a desk";
   if (viewer && window.FOCUSDISC) viewer.setWay(FOCUSDISC.ORDER.indexOf(key));
   $$("[data-finish]").forEach(b => b.setAttribute("aria-pressed", b.dataset.finish === key));
-  if (!locked) $("#stagecap").textContent = (viewer ? "Drag to turn it · " : "") + f.name + " · 48 mm, 12 mm tall.";
+  const nm = $("#finishname"); if (nm) nm.textContent = f.name;
 }
 $$("[data-finish]").forEach(b => b.onclick = () => setFinish(b.dataset.finish));
 
-/* Upgrade the CSS disc to the real 3D render once three.js has loaded.
-   Tapping or dragging the 3D disc locks the demo phone, same as the flat one. */
-function tryMountViewer() {
-  if (viewer || !window.THREE || !window.FOCUSDISC) return;
-  const host = $("#viewer");
-  const v = FOCUSDISC.mount(host, { onTap: () => setLocked(!locked) });
-  if (!v) return;
-  viewer = v;
-  viewer.setWay(FOCUSDISC.ORDER.indexOf(finishKey));
-  host.classList.remove("hide");
-  // show on the next frame so the canvas has drawn, but never gate it on the
-  // animation loop (a backgrounded tab throttles that and would hide the disc)
-  requestAnimationFrame(() => host.classList.add("ready"));
-  setTimeout(() => host.classList.add("ready"), 250);
-  $("#cssdisc").classList.add("hide");
-  $("#stagecap").textContent = "Drag to turn it. 48 mm across, 12 mm tall.";
+/* "Rotate in 3D": lazy-mount the interactive render over the photo the first
+   time it's asked for, then toggle between photo and 3D. */
+function mountViewer() {
+  if (viewer) return true;
+  if (!window.THREE || !window.FOCUSDISC) return false;
+  const v = FOCUSDISC.mount($("#viewer"), {});
+  if (!v) return false;
+  viewer = v; viewer.setWay(FOCUSDISC.ORDER.indexOf(finishKey));
+  $("#viewer").classList.remove("hide");
+  return true;
 }
-addEventListener("load", () => { tryMountViewer(); setTimeout(tryMountViewer, 400); });
+const rotateBtn = $("#rotate3d");
+if (rotateBtn) rotateBtn.onclick = () => {
+  if (!shot.classList.contains("d3d")) {
+    if (!mountViewer()) { rotateBtn.textContent = "3D needs WebGL"; rotateBtn.disabled = true; return; }
+    shot.classList.add("d3d");
+    rotateBtn.textContent = "Back to photo";
+  } else {
+    shot.classList.remove("d3d");
+    rotateBtn.textContent = "Rotate in 3D";
+  }
+};
 
 /* ---------- phone demo ---------- */
 const DEMO_APPS = [["Instagram", 1], ["YouTube", 1], ["Reddit", 1], ["X", 1], ["Phone", 0], ["Maps", 0], ["Notes", 0], ["Camera", 0]];
@@ -651,20 +683,14 @@ $("#papps").innerHTML = DEMO_APPS.map(([n, blocked]) =>
 let locked = false;
 function setLocked(v) {
   locked = v;
-  disc.classList.toggle("on", locked);
-  disc.setAttribute("aria-pressed", locked);
   $("#pstate").textContent = locked ? "4 apps locked" : "Apps open";
   $("#pnote").textContent = locked
     ? "Locked. The disc can go in another room now, and the lock holds until you tap it again."
     : "The top row is the list you picked. Press the button to lock them.";
   $$("#papps .app").forEach(el => el.classList.toggle("shut", locked && el.dataset.blocked === "1"));
-  $("#demobtn").textContent = locked ? "Tap the disc to unlock" : "Try it: lock the phone";
-  $("#stagecap").textContent = locked ? "Locked. Tap the disc again to unlock." : (viewer ? "Drag to turn it. 48 mm across, 12 mm tall." : "48 mm across, 12 mm tall. Press it.");
-  if (viewer) viewer.pulse();
-  else if (!REDUCED) { disc.style.transform = "scale(.97)"; setTimeout(() => disc.style.transform = "", 160); }
+  $("#demobtn").textContent = locked ? "Unlock the phone" : "Try it: lock the phone";
 }
-disc.onclick = () => setLocked(!locked);
-$("#demobtn").onclick = () => { setLocked(!locked); $(".stage").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); };
+$("#demobtn").onclick = () => setLocked(!locked);
 
 /* ---------- price tiers ---------- */
 const BASE = 3499;
