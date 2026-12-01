@@ -83,18 +83,27 @@ input{font:inherit;color:inherit;min-width:0}
 .herofoot span{display:flex;align-items:center;gap:8px}
 .tick{width:16px;height:16px;flex:none;stroke:var(--green);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- the disc ---------- */
-.stage{position:relative;display:grid;place-items:center;padding:20px 10px 6px;overflow:hidden}
-.stage .glow{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:100%;height:100%;z-index:0;
-             background:radial-gradient(closest-side,rgba(180,83,31,.10),transparent 72%);pointer-events:none}
-/* 3D viewer mount: fills the stage, fades in once it has drawn a frame */
-.viewer{position:relative;z-index:1;width:min(420px,100%);aspect-ratio:1/1;opacity:0;transition:opacity .45s}
+/* ---------- the disc, framed like a studio product photo ---------- */
+.stage{position:relative;display:grid;place-items:center;isolation:isolate;
+  width:min(460px,100%);aspect-ratio:1/1;margin:0 auto;border-radius:30px;overflow:hidden;
+  background:radial-gradient(135% 108% at 50% 8%,#fffefa 0%,#f4ecda 50%,#e3d5bc 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 64px 6px rgba(92,66,34,.13),
+             inset 0 -28px 48px -22px rgba(92,66,34,.24),0 26px 52px -28px rgba(26,28,22,.34)}
+/* the surface the disc rests on */
+.stage .floor{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:0;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(150,118,74,.20))}
+/* a whisper of film grain so it reads as a photo, not a flat render */
+.stage .grain{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:150px}
+/* 3D viewer mount: fills the frame, fades in once it has drawn */
+.viewer{position:relative;z-index:2;width:96%;aspect-ratio:1/1;opacity:0;transition:opacity .5s}
 .viewer.ready{opacity:1}
 .viewer canvas.pcanvas{display:block;width:100%;height:100%;cursor:grab}
 .viewer canvas.pcanvas:active{cursor:grabbing}
 /* CSS fallback, shown until (or unless) the 3D viewer mounts */
-.stage .plinth{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:72%;height:38px;border-radius:50%;
-               background:radial-gradient(closest-side,rgba(26,28,22,.22),rgba(26,28,22,0));filter:blur(2px);z-index:0}
+#cssdisc{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%}
+.stage .plinth{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:66%;height:36px;border-radius:50%;
+               background:radial-gradient(closest-side,rgba(60,44,22,.28),rgba(60,44,22,0));filter:blur(2px);z-index:0}
 .disc{position:relative;z-index:1;width:min(340px,80vw);aspect-ratio:1/1;border-radius:30%;
       background:linear-gradient(152deg,var(--d-hi) 0%,var(--d-base) 46%,var(--d-lo) 100%);
       box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 -16px 28px rgba(0,0,0,.14) inset,
@@ -353,12 +362,13 @@ footer .brand{color:#fff;margin-bottom:14px}
   </div>
   <div>
     <div class="stage">
-      <span class="glow"></span>
+      <span class="floor"></span>
       <div class="viewer hide" id="viewer"></div>
       <div id="cssdisc">
         <span class="plinth"></span>
         <button class="disc" id="disc" aria-pressed="false" aria-label="The FOCUS disc. Press to see the apps shut."><span class="word">FOCUS</span></button>
       </div>
+      <span class="grain"></span>
     </div>
     <div class="finishes" role="group" aria-label="Finish">
       <button class="swatch" data-finish="stone" aria-pressed="true" aria-label="Warm stone" style="background:linear-gradient(145deg,#f1ebe0,#b8ad9b)"></button>

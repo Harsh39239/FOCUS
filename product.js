@@ -186,8 +186,8 @@
     contact.rotation.x = -Math.PI / 2; contact.position.y = -2.07;
     scene.add(contact);
 
-    const REST = { x: 0.42, y: -0.42 };
-    const st = { rx: REST.x - 0.5, ry: REST.y + 0.35, tx: REST.x, ty: REST.y, hx: 0, hy: 0, z: 13.5, tz: 11.5,
+    const REST = { x: 0.34, y: -0.46 };
+    const st = { rx: REST.x - 0.5, ry: REST.y + 0.35, tx: REST.x, ty: REST.y, hx: 0, hy: 0, z: 13.5, tz: 11.2,
       drag: false, idle: 0, moved: 0, down: 0, px: 0, py: 0, vx: 0, vy: 0, lt: 0, t0: performance.now(), alive: true, pinch: 0 };
 
     const el = renderer.domElement;
@@ -259,8 +259,9 @@
       st.z += (st.tz - st.z) * ease(0.11, dt);
       pivot.rotation.x = st.rx;
       pivot.rotation.y = st.ry;
-      pivot.position.y = REDUCED ? 0 : Math.sin(t * 0.8) * 0.06;
-      pivot.rotation.z = REDUCED ? 0 : Math.sin(t * 0.55) * 0.011;
+      // barely-there breath, so it reads as a still product you can pick up, not a toy that wobbles
+      pivot.position.y = REDUCED ? 0 : Math.sin(t * 0.5) * 0.012;
+      pivot.rotation.z = 0;
       cam.position.z = st.z;
       const pr = renderer.getPixelRatio();
       if (host.clientWidth && (el.width !== Math.floor(W() * pr) || el.height !== Math.floor(H() * pr))) {
